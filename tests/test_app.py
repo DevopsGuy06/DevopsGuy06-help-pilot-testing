@@ -38,3 +38,15 @@ def test_metrics_endpoint():
     response = client.get("/metrics")
     assert response.status_code == 200
     assert b"http_requests_total" in response.data
+
+
+def test_html_has_no_bare_return():
+    # "return" alone on a line makes JavaScript return undefined (automatic semicolon),
+    # which silently blanked the record lists.
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    for name in ("index.html", "admin.html"):
+        text = (root / name).read_text(encoding="utf-8")
+        assert not re.search(r"^\s*return\s*$", text, re.M), name
