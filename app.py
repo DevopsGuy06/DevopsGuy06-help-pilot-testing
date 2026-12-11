@@ -727,6 +727,16 @@ def health():
 
 
 # =========================================================
+# HEALTHZ: a separate bell for probes and monitors (outside /api/, so the
+# rate limiter does not count it)
+# =========================================================
+
+@app.get("/healthz")
+def healthz():
+    return jsonify({"status": "ok"})
+
+
+# =========================================================
 # LOCAL RUN
 # =========================================================
 
