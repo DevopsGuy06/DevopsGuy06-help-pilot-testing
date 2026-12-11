@@ -50,3 +50,10 @@ def test_html_has_no_bare_return():
     for name in ("index.html", "admin.html"):
         text = (root / name).read_text(encoding="utf-8")
         assert not re.search(r"^\s*return\s*$", text, re.M), name
+
+
+def test_healthz_ok_and_not_rate_limited():
+    client = app.test_client()
+    # /api/ is limited to 20 requests per minute per IP; /healthz must stay outside that
+    codes = [client.get("/healthz").status_code for _ in range(30)]
+    assert codes == [200] * 30
